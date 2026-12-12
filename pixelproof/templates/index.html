@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block n1 %}active{% endblock %}
+{% block content %}
+<section class="hero" id="hero">
+  <div class="hero-text">
+    <h1>Is it real, or AI-generated?</h1>
+    <p class="lead">Upload an image or video. PixelProof runs a multi-signal forensic analysis and returns a probability, the evidence behind it, and a downloadable PDF report.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#uploadCard" id="ctaScan">Analyze a file</a>
+      <a class="btn ghost" href="/dashboard">View history</a>
+    </div>
+    <ul class="ticks">
+      <li>8 forensic signals</li>
+      <li>Runs on your machine</li>
+      <li>PDF report included</li>
+    </ul>
+  </div>
+
+  <figure class="specimen" id="specimen" aria-label="Illustration of a scan: original on the left, noise residual on the right">
+    <canvas id="cvA" aria-hidden="true"></canvas>
+    <canvas id="cvB" aria-hidden="true"></canvas>
+    <div class="beam" aria-hidden="true"></div>
+    <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
+    <div class="chip c1"><small>Sensor noise</small><b id="ch1">18%</b></div>
+    <div class="chip c2"><small>Frequency grid</small><b id="ch2">64%</b></div>
+    <div class="chip c3"><small>Face consistency</small><b id="ch3">71%</b></div>
+    <figcaption><span>Original</span><span>Noise residual</span></figcaption>
+    <em class="tag">Illustration</em>
+  </figure>
+</section>
+
+<section class="card upload" id="uploadCard">
+  <label class="drop" id="drop" for="file">
+    <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.mp4,.mov,.avi,.mkv,.webm" hidden>
+    <svg class="drop-icon" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 33V11M15 20l9-9 9 9"/><path d="M8 34v3a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-3"/></svg>
+    <div class="drop-main"><b>Drag &amp; drop</b> a file here, or <u>browse</u></div>
+    <small>PNG, JPG, WEBP, BMP, MP4, MOV, AVI, MKV, WEBM &middot; max 50 MB</small>
+  </label>
+
+  <div id="preview" class="preview hidden">
+    <div class="frame" id="frame"><div id="media"></div><div class="scan-fx" aria-hidden="true"></div></div>
+    <div class="fileline"><span id="fname"></span><button type="button" class="link" id="changeBtn">Change file</button></div>
+  </div>
+
+  <button id="analyzeBtn" class="btn" disabled>Analyze</button>
+
+  <div id="status" class="status hidden" role="status" aria-live="polite">
+    <div class="status-head"><div class="spinner"></div><span id="statusText">Analyzing...</span></div>
+    <ol class="stages" id="stages"></ol>
+  </div>
+  <div id="error" class="error hidden" role="alert"></div>
+</section>
+
+<section class="method" id="method">
+  <h3>What gets checked</h3>
+  <div class="method-grid">
+    <div><b>Metadata</b><span>Generator traces, prompts, C2PA credentials, camera EXIF.</span></div>
+    <div><b>Sensor noise</b><span>Real cameras leave a noise fingerprint. Generators don't.</span></div>
+    <div><b>Frequency spectrum</b><span>Up-sampling leaves periodic grid artifacts in the FFT.</span></div>
+    <div><b>Error level analysis</b><span>Edited or spliced regions recompress differently.</span></div>
+    <div><b>Texture</b><span>Over-smooth, plastic-looking areas.</span></div>
+    <div><b>Face consistency</b><span>Face noise compared with background to catch swaps.</span></div>
+    <div><b>Resolution</b><span>Output sizes typical of generators (512, 768, 1024).</span></div>
+    <div><b>Video</b><span>Up to 12 frames plus a temporal flicker check.</span></div>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="card verdict" id="verdictCard" data-risk="low">
+    <div class="gauge" id="gauge">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="g-track" cx="100" cy="100" r="84"/>
+        <circle class="g-ring" id="ring" cx="100" cy="100" r="84" transform="rotate(-90 100 100)"/>
+      </svg>
+      <div class="gauge-in"><b id="aiPct">0%</b><small>AI / fake</small></div>
+    </div>
+    <div class="verdict-text">
+      <span class="badge" id="badge"></span>
+      <h2 id="verdictTitle"></h2>
+      <p id="summary"></p>
+      <div class="pcts">
+        <div><b id="aiPct2"></b><small>AI-generated / fake</small></div>
+        <div><b id="realPct"></b><small>Authentic</small></div>
+        <div><b id="conf"></b><small>Confidence</small></div>
+      </div>
+      <div class="actions">
+        <a id="pdfBtn" class="btn" href="#">Download PDF report</a>
+        <button class="btn ghost" onclick="location.href='/'">Analyze another</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Forensic signals</h3><div class="legend"><span><i class="low"></i>Below 35% low</span><span><i class="mid"></i>35&ndash;60% suspicious</span><span><i class="high"></i>60%+ high</span></div></div>
+    <div id="signals"></div>
+  </div>
+  <div class="card"><div class="card-head"><h3>Visual evidence</h3><small class="muted">Click an image to enlarge</small></div><div class="grid4" id="maps"></div></div>
+  <div class="card hidden" id="framesCard"><h3>Sampled video frames</h3><img id="framesImg" class="full" alt="Sampled video frames"><div id="frameScores" class="muted"></div></div>
+  <div class="card"><h3>File &amp; metadata</h3><table class="kv" id="meta"></table></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/main.js') }}"></script>{% endblock %}

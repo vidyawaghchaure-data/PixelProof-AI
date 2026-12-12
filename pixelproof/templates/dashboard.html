@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PixelProof AI{% endblock %}
+{% block n2 %}active{% endblock %}
+{% block content %}
+<section class="hero slim"><div class="hero-text"><h1>Dashboard</h1><p class="lead">Every analysis stored on this machine.</p></div></section>
+<section class="stats" id="stats"></section>
+<section class="card" id="distCard">
+  <div class="card-head"><h3>Verdict mix</h3><div class="legend"><span><i class="high"></i>Likely AI / fake</span><span><i class="mid"></i>Suspicious</span><span><i class="low"></i>Likely authentic</span></div></div>
+  <div class="dist" id="dist"></div>
+</section>
+<section class="card">
+  <div class="card-head">
+    <h3>Analysis history</h3>
+    <div class="chips" id="filters" role="group" aria-label="Filter by risk">
+      <button type="button" class="chipbtn on" data-f="all">All</button>
+      <button type="button" class="chipbtn" data-f="High">High</button>
+      <button type="button" class="chipbtn" data-f="Medium">Medium</button>
+      <button type="button" class="chipbtn" data-f="Low">Low</button>
+    </div>
+  </div>
+  <div class="tablewrap">
+  <table class="tbl" id="tbl">
+    <thead><tr><th>Date</th><th>File</th><th>Type</th><th>AI %</th><th>Verdict</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div id="empty" class="empty hidden">
+    <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="36" height="32" rx="6"/><path d="M6 30l10-9 8 7 6-5 12 10"/><circle cx="32" cy="18" r="3"/></svg>
+    <p>No analyses yet.</p><a class="btn" href="/">Analyze your first file</a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
