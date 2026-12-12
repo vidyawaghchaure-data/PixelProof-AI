@@ -1,13 +1,11 @@
-.env
+@"
+venv/
 __pycache__/
 *.pyc
-venv/
-.venv/
-uploads/*
-reports/*
+.env
+.pytest_cache/
 data/*.db
-!uploads/.gitkeep
-!reports/.gitkeep
-!data/.gitkeep
-.idea/
-.vscode/
+reports/*
+uploads/*
+PixelProof-AI/
+"@ | Out-File -Encoding utf8 .gitignore
